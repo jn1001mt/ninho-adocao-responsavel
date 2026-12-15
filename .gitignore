@@ -1,0 +1,39 @@
+# Variaveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Chaves privadas, certificados e credenciais locais
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*credentials*.json
+*secrets*.json
+
+# Cookies, sessoes e estado local
+*cookie*
+*session*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Bancos de dados, dumps e logs locais
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.log
+
+# Backups locais
+*backup*/
+*.bak
+*.old

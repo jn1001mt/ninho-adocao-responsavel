@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https:; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ninho — Área Administrativa</title>
+
+  <!-- Mesma tipografia do site público -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Reutiliza a identidade visual base e aplica estilos específicos do painel -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#admin-conteudo">Ir para o conteúdo principal</a>
+
+  <!-- Cabeçalho exclusivo do painel -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Voltar para a página pública do Ninho">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="12" fill="currentColor" fill-opacity="0.12"/>
+            <path d="M16 23.5C16 23.5 9.5 19.4 9.5 14.3C9.5 12.1 11.2 10.5 13.2 10.5C14.5 10.5 15.5 11.2 16 12.1C16.5 11.2 17.5 10.5 18.8 10.5C20.8 10.5 22.5 12.1 22.5 14.3C22.5 19.4 16 23.5 16 23.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="11.5" cy="8.5" r="1.2" fill="currentColor"/>
+            <circle cx="20.5" cy="8.5" r="1.2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Ninho</span>
+          <span class="brand-tag">Painel Administrativo</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="admin-header-badge">Acesso restrito</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">Ver site público</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main" id="admin-conteudo">
+    <!-- Tela de Login (visível enquanto não houver sessão autenticada) -->
+    <section class="admin-auth-section" id="admin-login-section" aria-labelledby="admin-login-title">
+      <div class="container auth-container">
+        <div class="auth-card">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Administrador único
+          </span>
+
+          <h1 class="auth-title" id="admin-login-title">Entrar no painel</h1>
+          <p class="auth-subtitle">
+            Área exclusiva para gestão de animais e acompanhamento das solicitações de adoção.
+          </p>
+
+          <form class="auth-form" id="admin-login-form" novalidate>
+            <div class="form-field">
+              <label class="form-label" for="admin-email">E-mail do administrador</label>
+              <input
+                class="form-input"
+                type="email"
+                id="admin-email"
+                name="email"
+                autocomplete="username"
+                placeholder="admin@example.com"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="admin-password">Senha</label>
+              <input
+                class="form-input"
+                type="password"
+                id="admin-password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                required
+              >
+            </div>
+
+            <p class="auth-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+
+            <button type="submit" class="btn btn-primary auth-submit" id="admin-login-submit">
+              Entrar
+            </button>
+          </form>
+
+          <p class="auth-security-note">
+            Autenticação via sessão segura gerenciada pelo backend FastAPI.
+            Nenhuma credencial ou token é armazenado no navegador.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Área Administrativa (inicialmente bloqueada até validação de sessão) -->
+    <section
+      class="admin-dashboard-section"
+      id="admin-dashboard-section"
+      aria-labelledby="admin-dashboard-title"
+      hidden
+    >
+      <div class="container">
+        <div class="dashboard-topbar">
+          <div>
+            <span class="eyebrow">Sessão autenticada</span>
+            <h1 class="dashboard-title" id="admin-dashboard-title">Gestão do Ninho</h1>
+          </div>
+
+          <div class="dashboard-actions">
+            <span class="api-status-pill" id="admin-session-status">
+              <span class="status-indicator" aria-hidden="true"></span>
+              <span>Sessão ativa</span>
+            </span>
+            <button type="button" class="btn btn-ghost btn-sm" id="admin-logout-btn">
+              Sair
+            </button>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="dashboard-card">
+            <span class="pet-badge pet-badge--sage">Catálogo</span>
+            <h2 class="dashboard-card-title">Animais para adoção</h2>
+            <p class="dashboard-card-desc">
+              Estrutura pronta para cadastro, edição e acompanhamento do status dos animais via rotas protegidas.
+            </p>
+            <div class="dashboard-empty-state" id="admin-animals-container">
+              Nenhum animal cadastrado no momento.
+            </div>
+          </article>
+
+          <article class="dashboard-card">
+            <span class="pet-badge pet-badge--clay">Privacidade</span>
+            <h2 class="dashboard-card-title">Solicitações de adoção</h2>
+            <p class="dashboard-card-desc">
+              Os dados pessoais dos interessados permanecem protegidos e só serão carregados após autenticação válida.
+            </p>
+            <div class="dashboard-empty-state" id="admin-requests-container">
+              Nenhuma solicitação de adoção recebida no momento.
+            </div>
+          </article>
+        </div>
+
+        <!-- Gerenciamento de Animais (Cadastro, Edição e Listagem estrutural) -->
+        <section class="animal-management-panel" aria-labelledby="animal-management-title">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow">Gerenciamento de animais</span>
+              <h2 class="panel-title" id="animal-management-title">Cadastro e edição de perfis</h2>
+              <p class="panel-subtitle">
+                Gerencie o cadastro, a edição, a exclusão e o status dos animais disponíveis para adoção.
+              </p>
+            </div>
+
+            <div class="panel-tabs" role="tablist" aria-label="Modos de gerenciamento de animais">
+              <button
+                type="button"
+                class="panel-tab is-active"
+                role="tab"
+                id="tab-btn-create"
+                aria-selected="true"
+                aria-controls="tab-panel-create"
+                data-tab-target="tab-panel-create"
+              >
+                Cadastrar animal
+              </button>
+              <button
+                type="button"
+                class="panel-tab"
+                role="tab"
+                id="tab-btn-edit"
+                aria-selected="false"
+                aria-controls="tab-panel-edit"
+                data-tab-target="tab-panel-edit"
+              >
+                Editar animal
+              </button>
+              <button
+                type="button"
+                class="panel-tab"
+                role="tab"
+                id="tab-btn-list"
+                aria-selected="false"
+                aria-controls="tab-panel-list"
+                data-tab-target="tab-panel-list"
+              >
+                Listagem (API)
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel: Cadastro de Animal -->
+          <div class="tab-panel" id="tab-panel-create" role="tabpanel" aria-labelledby="tab-btn-create">
+            <form class="animal-form" id="animal-create-form" novalidate>
+              <fieldset class="form-group-box">
+                <legend class="form-group-legend">Identificação</legend>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label class="form-label" for="create-nome">Nome *</label>
+                    <input class="form-input" type="text" id="create-nome" name="nome" minlength="2" maxlength="80" placeholder="Ex.: Pipoca" required>
+                    <span class="field-error" data-error-for="nome"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="create-especie">Espécie *</label>
+                    <select class="form-input" id="create-especie" name="especie" required>
+                      <option value="">Selecione a espécie</option>
+                      <option value="cao">Cão</option>
+                      <option value="gato">Gato</option>
+                      <option value="outro">Outro</option>
+                    </select>
+                    <span class="field-error" data-error-for="especie"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="create-raca">Raça *</label>
+                    <input class="form-input" type="text" id="create-raca" name="raca" minlength="2" maxlength="80" placeholder="Ex.: SRD (Sem Raça Definida)" required>
+                    <span class="field-error" data-error-for="raca"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="create-idade">Idade *</label>
+                    <input class="form-input" type="text" id="create-idade" name="idade" minlength="2" maxlength="40" placeholder="Ex.: 2 anos ou 6 meses" required>
+                    <span class="field-error" data-error-for="idade"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-group-box">
+                <legend class="form-group-legend">Características e Saúde</legend>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label class="form-label" for="create-porte">Porte *</label>
+                    <select class="form-input" id="create-porte" name="porte" required>
+                      <option value="">Selecione o porte</option>
+                      <option value="pequeno">Pequeno</option>
+                      <option value="medio">Médio</option>
+                      <option value="grande">Grande</option>
+                    </select>
+                    <span class="field-error" data-error-for="porte"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="create-peso">Peso (kg) *</label>
+                    <input class="form-input" type="number" id="create-peso" name="peso" min="0.1" max="120" step="0.1" placeholder="Ex.: 12.5" required>
+                    <span class="field-error" data-error-for="peso"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="create-vacinacao">Estado de vacinação *</label>
+                    <select class="form-input" id="create-vacinacao" name="vacinacao" required>
+                      <option value="">Selecione o estado</option>
+                      <option value="em_dia">Em dia</option>
+                      <option value="parcial">Parcial</option>
+                      <option value="nao_vacinado">Não vacinado</option>
+                      <option value="em_avaliacao">Em avaliação</option>
+                    </select>
+                    <span class="field-error" data-error-for="vacinacao"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="create-castrado">Castrado *</label>
+                    <select class="form-input" id="create-castrado" name="castrado" required>
+                      <option value="">Selecione</option>
+                      <option value="sim">Sim</option>
+                      <option value="nao">Não</option>
+                    </select>
+                    <span class="field-error" data-error-for="castrado"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-group-box">
+                <legend class="form-group-legend">Adoção e Descrição</legend>
+                <div class="form-field">
+                  <label class="form-label" for="create-status">Status de adoção *</label>
+                  <select class="form-input" id="create-status" name="status" required>
+                    <option value="">Selecione o status</option>
+                    <option value="disponivel">Disponível</option>
+                    <option value="em_processo">Em processo</option>
+                    <option value="adotado">Adotado</option>
+                  </select>
+                  <span class="field-error" data-error-for="status"></span>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="create-descricao">Descrição *</label>
+                  <textarea
+                    class="form-input form-textarea"
+                    id="create-descricao"
+                    name="descricao"
+                    rows="4"
+                    minlength="10"
+                    maxlength="600"
+                    placeholder="Descreva temperamento, rotina, convivência com outros animais e cuidados especiais."
+                    required
+                  ></textarea>
+                  <span class="field-error" data-error-for="descricao"></span>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="create-foto">Foto do animal</label>
+                  <input
+                    class="form-input form-file-input"
+                    id="create-foto"
+                    name="foto"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  >
+                  <span class="photo-hint">Formatos aceitos: JPG, JPEG, PNG e WEBP (até 5 MB).</span>
+                  <span class="field-error" data-error-for="foto"></span>
+                  <div class="photo-preview-wrap" id="create-foto-preview-wrap" hidden>
+                    <img id="create-foto-preview" class="photo-preview-img" alt="Prévia da foto do animal">
+                    <button type="button" class="btn btn-ghost btn-sm" id="create-foto-remove">Remover foto</button>
+                  </div>
+                </div>
+              </fieldset>
+
+              <p class="auth-feedback" id="create-form-feedback" role="status" aria-live="polite"></p>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Validar e preparar cadastro</button>
+                <button type="reset" class="btn btn-ghost">Limpar campos</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Painel: Edição de Animal -->
+          <div class="tab-panel" id="tab-panel-edit" role="tabpanel" aria-labelledby="tab-btn-edit" hidden>
+            <div class="edit-context-banner">
+              <span>Registro selecionado:</span>
+              <strong id="edit-selected-label">Nenhum animal selecionado</strong>
+            </div>
+
+            <form class="animal-form" id="animal-edit-form" novalidate>
+              <input type="hidden" id="edit-id" name="id" value="">
+
+              <fieldset class="form-group-box">
+                <legend class="form-group-legend">Identificação</legend>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label class="form-label" for="edit-nome">Nome *</label>
+                    <input class="form-input" type="text" id="edit-nome" name="nome" minlength="2" maxlength="80" placeholder="Nome do animal" required>
+                    <span class="field-error" data-error-for="nome"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="edit-especie">Espécie *</label>
+                    <select class="form-input" id="edit-especie" name="especie" required>
+                      <option value="">Selecione a espécie</option>
+                      <option value="cao">Cão</option>
+                      <option value="gato">Gato</option>
+                      <option value="outro">Outro</option>
+                    </select>
+                    <span class="field-error" data-error-for="especie"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="edit-raca">Raça *</label>
+                    <input class="form-input" type="text" id="edit-raca" name="raca" minlength="2" maxlength="80" placeholder="Raça" required>
+                    <span class="field-error" data-error-for="raca"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="edit-idade">Idade *</label>
+                    <input class="form-input" type="text" id="edit-idade" name="idade" minlength="2" maxlength="40" placeholder="Idade aproximada" required>
+                    <span class="field-error" data-error-for="idade"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-group-box">
+                <legend class="form-group-legend">Características e Saúde</legend>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label class="form-label" for="edit-porte">Porte *</label>
+                    <select class="form-input" id="edit-porte" name="porte" required>
+                      <option value="">Selecione o porte</option>
+                      <option value="pequeno">Pequeno</option>
+                      <option value="medio">Médio</option>
+                      <option value="grande">Grande</option>
+                    </select>
+                    <span class="field-error" data-error-for="porte"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="edit-peso">Peso (kg) *</label>
+                    <input class="form-input" type="number" id="edit-peso" name="peso" min="0.1" max="120" step="0.1" placeholder="Peso em kg" required>
+                    <span class="field-error" data-error-for="peso"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="edit-vacinacao">Estado de vacinação *</label>
+                    <select class="form-input" id="edit-vacinacao" name="vacinacao" required>
+                      <option value="">Selecione o estado</option>
+                      <option value="em_dia">Em dia</option>
+                      <option value="parcial">Parcial</option>
+                      <option value="nao_vacinado">Não vacinado</option>
+                      <option value="em_avaliacao">Em avaliação</option>
+                    </select>
+                    <span class="field-error" data-error-for="vacinacao"></span>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="form-label" for="edit-castrado">Castrado *</label>
+                    <select class="form-input" id="edit-castrado" name="castrado" required>
+                      <option value="">Selecione</option>
+                      <option value="sim">Sim</option>
+                      <option value="nao">Não</option>
+                    </select>
+                    <span class="field-error" data-error-for="castrado"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-group-box">
+                <legend class="form-group-legend">Adoção e Descrição</legend>
+                <div class="form-field">
+                  <label class="form-label" for="edit-status">Status de adoção *</label>
+                  <select class="form-input" id="edit-status" name="status" required>
+                    <option value="">Selecione o status</option>
+                    <option value="disponivel">Disponível</option>
+                    <option value="em_processo">Em processo</option>
+                    <option value="adotado">Adotado</option>
+                  </select>
+                  <span class="field-error" data-error-for="status"></span>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="edit-descricao">Descrição *</label>
+                  <textarea
+                    class="form-input form-textarea"
+                    id="edit-descricao"
+                    name="descricao"
+                    rows="4"
+                    minlength="10"
+                    maxlength="600"
+                    placeholder="Descrição detalhada do animal."
+                    required
+                  ></textarea>
+                  <span class="field-error" data-error-for="descricao"></span>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="edit-foto">Foto do animal</label>
+                  <input
+                    class="form-input form-file-input"
+                    id="edit-foto"
+                    name="foto"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  >
+                  <span class="photo-hint">Selecione um arquivo para trocar a foto atual (JPG, JPEG, PNG ou WEBP, até 5 MB).</span>
+                  <span class="field-error" data-error-for="foto"></span>
+                  <div class="photo-preview-wrap" id="edit-foto-preview-wrap" hidden>
+                    <img id="edit-foto-preview" class="photo-preview-img" alt="Prévia da foto do animal">
+                    <button type="button" class="btn btn-ghost btn-sm" id="edit-foto-remove">Remover foto</button>
+                  </div>
+                </div>
+              </fieldset>
+
+              <p class="auth-feedback" id="edit-form-feedback" role="status" aria-live="polite"></p>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Validar e preparar atualização</button>
+                <button type="reset" class="btn btn-ghost">Cancelar alterações</button>
+                <button type="button" class="btn btn-reject" id="btn-delete-animal">Excluir animal</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Painel: Listagem estrutural (sem dados fictícios) -->
+          <div class="tab-panel" id="tab-panel-list" role="tabpanel" aria-labelledby="tab-btn-list" hidden>
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Espécie</th>
+                    <th>Porte</th>
+                    <th>Vacinação</th>
+                    <th>Castrado</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-animals-tbody">
+                  <tr>
+                    <td colspan="7" class="table-empty-cell">
+                      Nenhum animal cadastrado no momento.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gerenciamento de Solicitações de Adoção (Acesso restrito ao administrador autenticado) -->
+        <section class="adoption-requests-panel" id="adoption-requests-panel" aria-labelledby="requests-panel-title">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow">Solicitações de adoção</span>
+              <h2 class="panel-title" id="requests-panel-title">Análise de interessados</h2>
+              <p class="panel-subtitle">
+                Os dados pessoais dos interessados ficam protegidos e acessíveis somente após autenticação do administrador.
+              </p>
+            </div>
+
+            <div class="requests-filter-group">
+              <label class="form-label" for="requests-status-filter">Filtrar por status</label>
+              <select class="form-input requests-filter-select" id="requests-status-filter">
+                <option value="todos">Todos os status</option>
+                <option value="pendente">Pendente</option>
+                <option value="aprovada">Aprovada</option>
+                <option value="recusada">Recusada</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="requests-workspace">
+            <!-- Lista de solicitações recebidas -->
+            <div class="table-wrapper">
+              <table class="admin-table" id="requests-table">
+                <thead>
+                  <tr>
+                    <th>Interessado</th>
+                    <th>Animal pretendido</th>
+                    <th>Cidade</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="requests-tbody">
+                  <tr>
+                    <td colspan="5" class="table-empty-cell">
+                      Nenhuma solicitação carregada. Os registros reais serão exibidos aqui após autenticação na API FastAPI.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Área de detalhes e decisão (Aprovar / Recusar) -->
+            <aside class="request-detail-card" id="request-detail-panel" aria-labelledby="request-detail-heading">
+              <div class="request-detail-empty" id="request-detail-empty">
+                <span class="pet-badge pet-badge--neutral">Detalhes da solicitação</span>
+                <h3 class="request-detail-title" id="request-detail-heading">Nenhuma solicitação selecionada</h3>
+                <p class="dashboard-card-desc">
+                  Selecione uma solicitação na lista ao lado para visualizar os dados completos do interessado,
+                  o animal pretendido e aprovar ou recusar o pedido.
+                </p>
+              </div>
+
+              <div class="request-detail-content" id="request-detail-content" hidden>
+                <div class="request-detail-header">
+                  <span class="request-status-badge" id="detail-status-badge">Pendente</span>
+                  <span class="request-id-label" id="detail-request-id"></span>
+                </div>
+
+                <h3 class="request-detail-title" id="detail-applicant-name"></h3>
+
+                <dl class="detail-dl">
+                  <div class="detail-dl-row">
+                    <dt>Animal pretendido</dt>
+                    <dd id="detail-animal-name"></dd>
+                  </div>
+                  <div class="detail-dl-row">
+                    <dt>E-mail</dt>
+                    <dd id="detail-applicant-email"></dd>
+                  </div>
+                  <div class="detail-dl-row">
+                    <dt>Telefone / WhatsApp</dt>
+                    <dd id="detail-applicant-phone"></dd>
+                  </div>
+                  <div class="detail-dl-row">
+                    <dt>Cidade</dt>
+                    <dd id="detail-applicant-city"></dd>
+                  </div>
+                </dl>
+
+                <div class="detail-reason-box">
+                  <span class="form-label">Motivo da adoção</span>
+                  <p class="detail-reason-text" id="detail-applicant-reason"></p>
+                </div>
+
+                <p class="auth-feedback" id="request-action-feedback" role="status" aria-live="polite"></p>
+
+                <div class="detail-actions">
+                  <button type="button" class="btn btn-approve btn-sm" id="btn-approve-request">
+                    Aprovar solicitação
+                  </button>
+                  <button type="button" class="btn btn-reject btn-sm" id="btn-reject-request">
+                    Recusar solicitação
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-pending-request">
+                    Manter pendente
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/admin.js" defer></script>
+</body>
+</html>
